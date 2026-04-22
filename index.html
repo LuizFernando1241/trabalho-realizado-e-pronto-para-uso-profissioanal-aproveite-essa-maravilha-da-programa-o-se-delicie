@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do-List</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Lista de Tarefas</h1>
+        <nav>
+            <!-- Links de navegação corrigidos com as âncoras -->
+             <a href="">Inicio</a>
+             <a href="">Tarefas</a>
+             <a href="">Contato</a>
+        </nav>
+    </header>
+
+    <div id="inicio" class="container">
+        <h2>Adicionar nova tarefa</h2>
+        <div>
+            <!-- input:text#tarefaInput -->
+            <input type="text" placeholder="Digite uma tarefa" id="tarefaInput">
+            <button id="acaoBtn" onclick="handleAcao()">Adicionar</button>
+        </div>
+
+        <ul id="listaTarefas"></ul>
+    </div>
+    <footer id="Contato">
+        <p>&copy; 2026 SENAI. Todos os direitos reservados.</p>
+    </footer>
+    <script>
+        let tarefas = [];
+        let editingIndex = -1; // -1 => modo adicionar
+
+        function handleAcao(){
+            if(editingIndex === -1){
+                adicionarTarefa();
+            } else {
+                salvarTarefa();
+            }
+        }
+
+        function adicionarTarefa(){
+            const input = document.getElementById('tarefaInput');
+            const tarefa = input.value.trim();
+            if(tarefa){
+                tarefas.push(tarefa);
+                input.value = '';
+                atualizarLista();
+            }
+        }
+
+        function editarTarefa(index){
+            const input = document.getElementById('tarefaInput');
+            input.value = tarefas[index];
+            editingIndex = index;
+            document.getElementById('acaoBtn').textContent = 'Salvar';
+            input.focus();
+        }
+
+        function salvarTarefa(){
+            const input = document.getElementById('tarefaInput');
+            const tarefa = input.value.trim();
+            if(tarefa && editingIndex > -1){
+                tarefas[editingIndex] = tarefa;
+                editingIndex = -1;
+                document.getElementById('acaoBtn').textContent = 'Adicionar';
+                input.value = '';
+                atualizarLista();
+            }
+        }
+
+        function removerTarefa(index){
+            tarefas.splice(index, 1);
+            // se removemos a tarefa que estava sendo editada, cancelar edição
+            if(editingIndex === index){
+                editingIndex = -1;
+                document.getElementById('acaoBtn').textContent = 'Adicionar';
+                document.getElementById('tarefaInput').value = '';
+            } else if(editingIndex > index){
+                // ajustar índice de edição se necessário
+                editingIndex--;
+            }
+            atualizarLista();
+        }
+
+        function atualizarLista(){
+            const lista = document.getElementById('listaTarefas');
+            lista.innerHTML = '';
+            tarefas.forEach((tarefa, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `${tarefa} <button onclick="editarTarefa(${index})">Editar</button> <button onclick="removerTarefa(${index})">Remover</button>`;
+                lista.appendChild(li);
+            });
+        }
+    </script>
+</body>
+</html>
